@@ -1,8 +1,5 @@
 import { siteDescription, siteName, siteUrl } from "@/lib/seo";
 
-export const dynamic = "force-static";
-
-
 export function GET() {
   const content = `# ${siteName}
 
