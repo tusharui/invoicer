@@ -70,6 +70,9 @@ NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
 NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL=/invoices/new
 NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL=/invoices/new
 
+# Site URL — private (no NEXT_PUBLIC_ prefix); server code only
+SITE_URL=https://invoicer-ashy-gamma.vercel.app
+
 # Database
 DATABASE_URL="postgresql://..."
 
@@ -125,6 +128,21 @@ The project can be deployed on Vercel
 - Build command `npm run build`
 - Install command `npm install`
 - Add required environment variables before deploying
+
+## SEO / AI search (AEO)
+
+Technical groundwork for search engines and answer engines is in place:
+
+- `app/layout.tsx` — metadata, Open Graph, Twitter cards, canonical URL
+- `app/sitemap.ts` — public routes only (`/`, `/demo`)
+- `app/robots.ts` — allows Google, ChatGPT, Claude, Perplexity and Gemini crawlers
+- `app/llms.txt/route.ts` — plain-text summary for AI crawlers at `/llms.txt`
+- `lib/seo.ts` — JSON-LD graph (WebSite, Organization, SoftwareApplication, FAQPage) injected on the home page
+- `components/landing/faq.tsx` — answer-first FAQ text shared with the JSON-LD
+
+Set the private `SITE_URL` variable to your real domain before deploying, otherwise canonical URLs, the sitemap and structured data fall back to the built-in production URL. Do **not** use a `NEXT_PUBLIC_` prefix — this value is only read by server components and routes.
+
+Code only covers discoverability and extraction. Getting *recommended* by AI also requires off-site authority: mentions on review sites and industry publications, original data worth citing, and active answers on Reddit/YouTube/Quora.
 
 ## Notes
 

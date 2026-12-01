@@ -5,10 +5,15 @@ import { Features } from "@/components/landing/features";
 import { SampleInvoice } from "@/components/landing/sample-invoice";
 import { Faq } from "@/components/landing/faq";
 import { SiteFooter } from "@/components/landing/site-footer";
+import { getStructuredData } from "@/lib/seo";
 
 export default function Home() {
   return (
     <div className="bg-white text-black">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(getStructuredData()) }}
+      />
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center px-5 pt-20 pb-16 sm:px-8 sm:pt-28 lg:pt-32">
         <div className="grid w-full items-start gap-14 lg:grid-cols-2 lg:gap-16">
           {/* Copy */}
@@ -24,9 +29,10 @@ export default function Home() {
               className="hero-reveal mt-6 max-w-xl text-pretty text-base leading-7 text-zinc-600 sm:text-xl sm:leading-8"
               style={{ animationDelay: "100ms" }}
             >
-              Create professional invoices in minutes and share them with your
-              clients effortlessly Track payments and keep everything organized
-              in one place Simple billing without the extra hassle
+              Invoicer is a free online invoicing tool for freelancers and small
+              businesses. Create a professional invoice in minutes, download it
+              as a PNG or email it as a PDF, and track payments in one place. No
+              credit card or sign-up is needed to try it.
             </p>
 
             <div
