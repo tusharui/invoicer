@@ -5,11 +5,11 @@ Invoicer is a web application for creating and managing invoices Users can sign 
 ## Analytics
 
 ![Invoicer analytics snapshot](docs/vercel-analytics.svg)
-
-| Metric last 30 days | Count |
+current stats
+| Metric last 30 days | Count |  
 | --- | ---: |
-| Page views | 528 |
-| Unique visitors | 310 |
+| Page views | 740 |
+| Unique visitors | 462 |
 
 ## Features
 
