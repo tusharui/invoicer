@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
 import { computeBilling } from "@/lib/invoice-billing";
@@ -48,6 +49,7 @@ export default async function InvoiceDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await connection();
   const { userId: clerkId } = await auth();
   if (!clerkId) notFound();
 
@@ -55,6 +57,7 @@ export default async function InvoiceDetailPage({
   if (!dbUser) notFound();
 
   const { id } = await params;
+  const now = new Date();
   const invoice = await prisma.invoice.findFirst({
     where: { id, userId: dbUser.id },
     include: {
@@ -78,6 +81,7 @@ export default async function InvoiceDetailPage({
     })),
     currentStatus: invoice.status,
     dueDate: invoice.dueDate,
+    now,
   });
   const canRecordPayment = !["DRAFT", "VOID", "SUPERSEDED", "PAID"].includes(
     billing.status,

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Plus } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { computeBilling } from "@/lib/invoice-billing";
@@ -20,10 +21,12 @@ function formatDate(date: Date): string {
 }
 
 export default async function InvoicesPage() {
+  await connection();
   const { userId: clerkId } = await auth();
   if (!clerkId) redirect("/sign-in");
 
   const dbUser = await prisma.user.findUnique({ where: { clerkId } });
+  const now = new Date();
   const invoices = dbUser
     ? await prisma.invoice.findMany({
         where: { userId: dbUser.id },
@@ -67,14 +70,14 @@ export default async function InvoicesPage() {
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-black/10 dark:border-white/10">
           <table className="w-full min-w-[640px] text-left text-base">
-            <thead className="bg-black font-mono text-xs tracking-wide text-white dark:bg-white dark:text-black">
+            <thead className="bg-black text-base font-semibold tracking-wide text-white dark:bg-white dark:text-black">
               <tr>
-                <th className="px-5 py-3 font-semibold">Number</th>
-                <th className="px-5 py-3 font-semibold">Client</th>
-                <th className="px-5 py-3 font-semibold">Status</th>
-                <th className="px-5 py-3 font-semibold">Due</th>
-                <th className="px-5 py-3 text-right font-semibold">Balance</th>
-                <th className="px-5 py-3 text-right font-semibold">Total</th>
+                <th className="px-5 py-4 font-semibold">Number</th>
+                <th className="px-5 py-4 font-semibold">Client</th>
+                <th className="px-5 py-4 font-semibold">Status</th>
+                <th className="px-5 py-4 font-semibold">Due</th>
+                <th className="px-5 py-4 text-right font-semibold">Balance</th>
+                <th className="px-5 py-4 text-right font-semibold">Total</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-black/5 dark:divide-white/5">
@@ -89,6 +92,7 @@ export default async function InvoicesPage() {
                   ],
                   currentStatus: invoice.status,
                   dueDate: invoice.dueDate,
+                  now,
                 });
                 return (
                   <tr key={invoice.id}>

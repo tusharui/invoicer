@@ -1,7 +1,7 @@
 ﻿"use client";
 
-import { useActionState, useState } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { useActionState, useEffect, useState } from "react";
+import { CheckCircle2, X } from "lucide-react";
 import { recordPayment, type PaymentActionState } from "@/app/invoices/payment-actions";
 
 export function MarkPaidAction({
@@ -20,6 +20,10 @@ export function MarkPaidAction({
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"full" | "partial">("full");
   const [amount, setAmount] = useState(balanceDue);
+
+  useEffect(() => {
+    if (state.success) setOpen(false);
+  }, [state.success]);
 
   if (state.success && !open) {
     return <span className="text-sm font-medium text-green-600 dark:text-green-400">Payment saved</span>;
@@ -43,10 +47,22 @@ export function MarkPaidAction({
 
       {open && (
         <div className="absolute right-0 top-full z-20 mt-2 w-80 rounded-2xl border border-black/10 bg-white p-4 shadow-lg dark:border-white/10 dark:bg-zinc-950">
-          <p className="text-sm font-semibold text-black dark:text-white">Record payment</p>
-          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">
-            Balance due: {currency} {balanceDue}
-          </p>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold text-black dark:text-white">Record payment</p>
+              <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">
+                Balance due: {currency} {balanceDue}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Close"
+              className="inline-flex size-8 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-black dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
 
           <div className="mt-3 grid grid-cols-2 gap-2">
             <button
