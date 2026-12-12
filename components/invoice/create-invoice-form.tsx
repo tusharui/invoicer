@@ -32,11 +32,47 @@ type SavedClient = {
   addressLine1: string;
 };
 
+export type InvoiceTemplateValues = {
+  fromName: string;
+  fromEmail: string;
+  fromPhone: string;
+  fromTaxId: string;
+  fromWebsite: string;
+  fromAddress: string;
+  fromAddressLine2: string;
+  clientName: string;
+  clientCompany: string;
+  clientEmail: string;
+  clientPhone: string;
+  clientTaxId: string;
+  clientAddress: string;
+  clientType: "individual" | "company";
+  currency: string;
+  discount: string;
+  shippingAmount: string;
+  depositAmount: string;
+  taxLabel: string;
+  referenceNumber: string;
+  notes: string;
+  terms: string;
+  internalNote: string;
+  paymentInstructions: string;
+  paymentUrl: string;
+  paymentLabel: string;
+  isRecurring: boolean;
+  recurrenceInterval: string;
+  recurrenceEndsAt: string;
+  items: Item[];
+};
+
 type Props = {
   defaultIssueDate: string;
   defaultDueDate: string;
   mode?: "create" | "demo";
   savedClients?: SavedClient[];
+  initialValues?: InvoiceTemplateValues;
+  templateSourceNumber?: string;
+  templateSourceLabel?: string;
 };
 
 const DEMO_STORAGE_KEY = "invoicer_demo_generated";
@@ -87,22 +123,30 @@ export function CreateInvoiceForm({
   defaultDueDate,
   mode = "create",
   savedClients = [],
+  initialValues,
+  templateSourceNumber,
+  templateSourceLabel,
 }: Props) {
   const [state, formAction, isPending] = useActionState<
     CreateInvoiceState,
     FormData
   >(createInvoice, {});
-  const [items, setItems] = useState<Item[]>([newItem()]);
-  const [discount, setDiscount] = useState("0");
-  const [shippingAmount, setShippingAmount] = useState("0");
-  const [clientType, setClientType] = useState<"individual" | "company">("individual");
+  const init = initialValues;
+  const [items, setItems] = useState<Item[]>(init?.items?.length ? init.items : [newItem()]);
+  const [discount, setDiscount] = useState(init?.discount ?? "0");
+  const [shippingAmount, setShippingAmount] = useState(init?.shippingAmount ?? "0");
+  const [clientType, setClientType] = useState<"individual" | "company">(init?.clientType ?? "individual");
   const [issueDate, setIssueDate] = useState(defaultIssueDate);
   const [dueDate, setDueDate] = useState(defaultDueDate);
   const [dueTerm, setDueTerm] = useState<number | "custom">(14);
-  const [currency, setCurrency] = useState("USD");
-  const [showFromDetails, setShowFromDetails] = useState(false);
-  const [showBillToDetails, setShowBillToDetails] = useState(false);
-  const [isRecurring, setIsRecurring] = useState(false);
+  const [currency, setCurrency] = useState(init?.currency ?? "USD");
+  const [showFromDetails, setShowFromDetails] = useState(
+    Boolean(init && (init.fromPhone || init.fromTaxId || init.fromWebsite || init.fromAddressLine2)),
+  );
+  const [showBillToDetails, setShowBillToDetails] = useState(
+    Boolean(init && (init.clientPhone || init.clientTaxId)),
+  );
+  const [isRecurring, setIsRecurring] = useState(init?.isRecurring ?? false);
   const [demoBusy, setDemoBusy] = useState(false);
   const [demoError, setDemoError] = useState<string | null>(null);
   const [demoGenerated, setDemoGenerated] = useState(false);
@@ -301,6 +345,17 @@ export function CreateInvoiceForm({
         </div>
       )}
 
+      {(templateSourceNumber || templateSourceLabel) && (
+        <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-200">
+          <p className="font-medium">
+            {templateSourceLabel
+              ? `Template loaded for ${templateSourceLabel}${templateSourceNumber ? ` (last invoice ${templateSourceNumber})` : ""}.`
+              : `Using invoice ${templateSourceNumber} as a template.`}
+          </p>
+          <p className="mt-1 text-blue-800/90 dark:text-blue-200/90">Review and edit anything you need (like items or prices), then create a new invoice. Dates and invoice number are fresh.</p>
+        </div>
+      )}
+
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
         <div className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
@@ -312,15 +367,15 @@ export function CreateInvoiceForm({
               <div className="space-y-3">
                 <div>
                   <label className={labelClass} htmlFor="fromName">Business name</label>
-                  <input id="fromName" name="fromName" className={inputClass} placeholder="Acme Studio" />
+                  <input id="fromName" name="fromName" defaultValue={init?.fromName} className={inputClass} placeholder="Acme Studio" />
                 </div>
                 <div>
                   <label className={labelClass} htmlFor="fromEmail">Email</label>
-                  <input id="fromEmail" name="fromEmail" type="email" className={inputClass} placeholder="hello@acme.com" />
+                  <input id="fromEmail" name="fromEmail" type="email" defaultValue={init?.fromEmail} className={inputClass} placeholder="hello@acme.com" />
                 </div>
                 <div>
                   <label className={labelClass} htmlFor="fromAddress">Address</label>
-                  <input id="fromAddress" name="fromAddress" className={inputClass} placeholder="Street city country" />
+                  <input id="fromAddress" name="fromAddress" defaultValue={init?.fromAddress} className={inputClass} placeholder="Street city country" />
                 </div>
                 <button
                   type="button"
@@ -334,20 +389,20 @@ export function CreateInvoiceForm({
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div>
                         <label className={labelClass} htmlFor="fromPhone">Phone</label>
-                        <input id="fromPhone" name="fromPhone" className={inputClass} placeholder="+1 555 000 0000" />
+                        <input id="fromPhone" name="fromPhone" defaultValue={init?.fromPhone} className={inputClass} placeholder="+1 555 000 0000" />
                       </div>
                       <div>
                         <label className={labelClass} htmlFor="fromTaxId">Tax ID</label>
-                        <input id="fromTaxId" name="fromTaxId" className={inputClass} placeholder="GST / VAT / Tax ID" />
+                        <input id="fromTaxId" name="fromTaxId" defaultValue={init?.fromTaxId} className={inputClass} placeholder="GST / VAT / Tax ID" />
                       </div>
                     </div>
                     <div>
                       <label className={labelClass} htmlFor="fromWebsite">Website</label>
-                      <input id="fromWebsite" name="fromWebsite" className={inputClass} placeholder="https://acme.com" />
+                      <input id="fromWebsite" name="fromWebsite" defaultValue={init?.fromWebsite} className={inputClass} placeholder="https://acme.com" />
                     </div>
                     <div>
                       <label className={labelClass} htmlFor="fromAddressLine2">Address line 2</label>
-                      <input id="fromAddressLine2" name="fromAddressLine2" className={inputClass} placeholder="State postal code country" />
+                      <input id="fromAddressLine2" name="fromAddressLine2" defaultValue={init?.fromAddressLine2} className={inputClass} placeholder="State postal code country" />
                     </div>
                   </div>
                 )}
@@ -386,46 +441,26 @@ export function CreateInvoiceForm({
                 </button>
               </div>
               <div className="space-y-3">
-                {savedClients.length > 0 && (
-                  <div>
-                    <label className={labelClass} htmlFor="savedClient">Saved client</label>
-                    <select
-                      id="savedClient"
-                      className={inputClass}
-                      defaultValue=""
-                      onChange={(e) => {
-                        if (e.target.value) fillSavedClient(e.target.value);
-                      }}
-                    >
-                      <option value="">Select a saved client</option>
-                      {savedClients.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.company ? `${c.company} — ${c.name}` : c.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
                 {clientType === "individual" ? (
                   <>
                     <div>
                       <label className={labelClass} htmlFor="clientName">Full name <span className="text-red-500">*</span></label>
-                      <input id="clientName" name="clientName" required className={inputClass} placeholder="John Doe" />
+                      <input id="clientName" name="clientName" required defaultValue={init?.clientName} className={inputClass} placeholder="John Doe" />
                     </div>
                     <div>
                       <label className={labelClass} htmlFor="clientEmail">Email</label>
-                      <input id="clientEmail" name="clientEmail" type="email" className={inputClass} placeholder="john@example.com" />
+                      <input id="clientEmail" name="clientEmail" type="email" defaultValue={init?.clientEmail} className={inputClass} placeholder="john@example.com" />
                     </div>
                     <div>
                       <label className={labelClass} htmlFor="clientAddress">Address</label>
-                      <textarea id="clientAddress" name="clientAddress" rows={2} className={inputClass} placeholder="Street city country" />
+                      <textarea id="clientAddress" name="clientAddress" rows={2} defaultValue={init?.clientAddress} className={inputClass} placeholder="Street city country" />
                     </div>
                   </>
                 ) : (
                   <>
                     <div>
                       <label className={labelClass} htmlFor="clientCompany">Company name <span className="text-red-500">*</span></label>
-                      <input id="clientCompany" name="clientCompany" required className={inputClass} placeholder="Acme Corp" />
+                      <input id="clientCompany" name="clientCompany" required defaultValue={init?.clientCompany} className={inputClass} placeholder="Acme Corp" />
                     </div>
                     <div>
                       <label className={labelClass} htmlFor="clientName">Contact person <span className="text-red-500">*</span></label>
@@ -433,7 +468,7 @@ export function CreateInvoiceForm({
                     </div>
                     <div>
                       <label className={labelClass} htmlFor="clientEmail">Email</label>
-                      <input id="clientEmail" name="clientEmail" type="email" className={inputClass} placeholder="billing@acme.com" />
+                      <input id="clientEmail" name="clientEmail" type="email" defaultValue={init?.clientEmail} className={inputClass} placeholder="billing@acme.com" />
                     </div>
                     <div>
                       <label className={labelClass} htmlFor="clientAddress">Address</label>
@@ -453,11 +488,11 @@ export function CreateInvoiceForm({
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div>
                         <label className={labelClass} htmlFor="clientPhone">Phone</label>
-                        <input id="clientPhone" name="clientPhone" className={inputClass} placeholder="+1 555 000 0000" />
+                        <input id="clientPhone" name="clientPhone" defaultValue={init?.clientPhone} className={inputClass} placeholder="+1 555 000 0000" />
                       </div>
                       <div>
                         <label className={labelClass} htmlFor="clientTaxId">Tax ID</label>
-                        <input id="clientTaxId" name="clientTaxId" className={inputClass} placeholder="GST / VAT / Tax ID" />
+                        <input id="clientTaxId" name="clientTaxId" defaultValue={init?.clientTaxId} className={inputClass} placeholder="GST / VAT / Tax ID" />
                       </div>
                     </div>
                   </div>
@@ -551,19 +586,19 @@ export function CreateInvoiceForm({
               </div>
               <div>
                 <label className={labelClass} htmlFor="paymentLabel">Payment button label</label>
-                <input id="paymentLabel" name="paymentLabel" className={inputClass} placeholder="Pay now" />
+                <input id="paymentLabel" name="paymentLabel" defaultValue={init?.paymentLabel} className={inputClass} placeholder="Pay now" />
               </div>
               <div className="sm:col-span-2">
                 <label className={labelClass} htmlFor="paymentUrl">Payment link</label>
-                <input id="paymentUrl" name="paymentUrl" type="url" className={inputClass} placeholder="https://pay.example.com/your-link" />
+                <input id="paymentUrl" name="paymentUrl" type="url" defaultValue={init?.paymentUrl} className={inputClass} placeholder="https://pay.example.com/your-link" />
               </div>
               <div className="sm:col-span-2 xl:col-span-4">
                 <label className={labelClass} htmlFor="paymentInstructions">Payment instructions</label>
-                <textarea id="paymentInstructions" name="paymentInstructions" rows={2} className={inputClass} placeholder="Bank transfer UPI check details or other payment instructions" />
+                <textarea id="paymentInstructions" name="paymentInstructions" rows={2} defaultValue={init?.paymentInstructions} className={inputClass} placeholder="Bank transfer UPI check details or other payment instructions" />
               </div>
               <div>
                 <label className={labelClass} htmlFor="referenceNumber">PO or Reference</label>
-                <input id="referenceNumber" name="referenceNumber" className={inputClass} placeholder="PO-12345" />
+                <input id="referenceNumber" name="referenceNumber" defaultValue={init?.referenceNumber} className={inputClass} placeholder="PO-12345" />
               </div>
               <div>
                 <label className={labelClass} htmlFor="shippingAmount">Shipping and fees</label>
@@ -571,11 +606,11 @@ export function CreateInvoiceForm({
               </div>
               <div>
                 <label className={labelClass} htmlFor="depositAmount">Deposit due</label>
-                <input id="depositAmount" name="depositAmount" type="number" min="0" step="0.01" className={inputClass} placeholder="0" />
+                <input id="depositAmount" name="depositAmount" type="number" min="0" step="0.01" defaultValue={init?.depositAmount ?? "0"} className={inputClass} placeholder="0" />
               </div>
               <div>
                 <label className={labelClass} htmlFor="taxLabel">Tax label</label>
-                <input id="taxLabel" name="taxLabel" className={inputClass} placeholder="GST / VAT / Sales tax" />
+                <input id="taxLabel" name="taxLabel" defaultValue={init?.taxLabel} className={inputClass} placeholder="GST / VAT / Sales tax" />
               </div>
               <div className="sm:col-span-2 xl:col-span-4 rounded-xl border border-black/5 p-3 dark:border-white/10">
                 <label className="flex items-center gap-2 text-sm font-medium text-black dark:text-white">
@@ -586,7 +621,7 @@ export function CreateInvoiceForm({
                   <div className="mt-3 grid gap-3 sm:grid-cols-2">
                     <div>
                       <label className={labelClass} htmlFor="recurrenceInterval">Frequency</label>
-                      <select id="recurrenceInterval" name="recurrenceInterval" className={inputClass} defaultValue="MONTHLY">
+                      <select id="recurrenceInterval" name="recurrenceInterval" className={inputClass} defaultValue={init?.recurrenceInterval || "MONTHLY"}>
                         <option value="WEEKLY">Weekly</option>
                         <option value="MONTHLY">Monthly</option>
                         <option value="QUARTERLY">Quarterly</option>
@@ -595,7 +630,7 @@ export function CreateInvoiceForm({
                     </div>
                     <div>
                       <label className={labelClass} htmlFor="recurrenceEndsAt">Ends on</label>
-                      <input id="recurrenceEndsAt" name="recurrenceEndsAt" type="date" className={inputClass} />
+                      <input id="recurrenceEndsAt" name="recurrenceEndsAt" type="date" defaultValue={init?.recurrenceEndsAt ?? ""} className={inputClass} />
                     </div>
                   </div>
                 )}
@@ -674,16 +709,16 @@ export function CreateInvoiceForm({
           <div className="grid gap-4 md:grid-cols-2">
             <section className={sectionClass}>
               <h2 className={headingClass + " mb-3"}>Notes</h2>
-              <textarea name="notes" rows={3} className={inputClass} placeholder="Thank you for your business" />
+              <textarea name="notes" rows={3} defaultValue={init?.notes} className={inputClass} placeholder="Thank you for your business" />
             </section>
             <section className={sectionClass}>
               <h2 className={headingClass + " mb-3"}>Terms</h2>
-              <textarea name="terms" rows={3} className={inputClass} placeholder="Payment due within 14 days" />
+              <textarea name="terms" rows={3} defaultValue={init?.terms} className={inputClass} placeholder="Payment due within 14 days" />
             </section>
           </div>
           <section className={sectionClass}>
             <h2 className={headingClass + " mb-3"}>Internal note</h2>
-            <textarea name="internalNote" rows={2} className={inputClass} placeholder="Private note for your team only" />
+            <textarea name="internalNote" rows={2} defaultValue={init?.internalNote} className={inputClass} placeholder="Private note for your team only" />
           </section>
         </div>
 

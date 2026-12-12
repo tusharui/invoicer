@@ -106,7 +106,14 @@ export default async function InvoiceDetailPage({
           </p>
         </div>
         <div className="flex flex-col items-end gap-3">
-          <SendInvoiceButton
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <Link
+              href={`/invoices/new?from=${invoice.id}`}
+              className="inline-flex h-11 items-center rounded-full border border-black/15 px-5 text-sm font-semibold text-black transition-colors hover:border-black dark:border-white/20 dark:text-white dark:hover:border-white"
+            >
+              Use as template
+            </Link>
+            <SendInvoiceButton
             invoiceId={invoice.id}
             defaultEmail={to.email}
             sent={Boolean(invoice.lockedAt) || invoice.status !== 'DRAFT'}
@@ -115,6 +122,7 @@ export default async function InvoiceDetailPage({
               !["VOID", "SUPERSEDED", "PAID"].includes(invoice.status)
             }
           />
+          </div>
           <DownloadInvoiceButton
             number={invoice.number}
             issueDate={formatDate(invoice.issueDate)}
