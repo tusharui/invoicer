@@ -52,7 +52,7 @@ export default async function NewInvoicePage({ searchParams }: NewInvoicePagePro
 
   const resolved = (await searchParams) ?? {};
   const from = typeof resolved.from === "string" ? resolved.from : undefined;
-  const clientId = typeof resolved.clientId === "string" ? resolved.clientId : undefined;
+  const clientId = typeof resolved.clientId === "string" ? resolved.clientId : (typeof (resolved as any).client === "string" ? (resolved as any).client : undefined);
 
   const dbUser = await prisma.user.findUnique({
     where: { clerkId: userId },
@@ -71,21 +71,47 @@ export default async function NewInvoicePage({ searchParams }: NewInvoicePagePro
   let templateSourceNumber: string | undefined;
   let templateSourceLabel: string | undefined;
 
-  // Prefill from a selected client (latest invoice for that client, or just client details).
+  // Prefill from a selected client (latest invoice for that client/person, or just client details).
   if (dbUser && clientId && !from) {
     try {
       const client = await prisma.client.findFirst({
         where: { id: clientId, userId: dbUser.id },
-        include: {
-          invoices: { orderBy: { createdAt: "desc" }, take: 1, include: { items: { orderBy: { position: "asc" } } } },
-        },
       });
       if (client) {
-        const source = client.invoices[0];
+        // This app stores a client row per invoice, so the most reliable source is the
+        // latest invoice for this exact client record; then fall back to same-person matching.
+        let source = await prisma.invoice.findFirst({
+          where: { userId: dbUser.id, clientId: client.id },
+          orderBy: { createdAt: "desc" },
+          include: { items: { orderBy: { position: "asc" } } },
+        });
+
+        if (!source) {
+          const identityOr: Array<any> = [];
+          if (client.email?.trim()) {
+            identityOr.push({ client: { email: { equals: client.email.trim(), mode: "insensitive" } } });
+          }
+          identityOr.push({
+            client: {
+              name: { equals: client.name, mode: "insensitive" },
+              ...(client.company?.trim()
+                ? { company: { equals: client.company.trim(), mode: "insensitive" } }
+                : {}),
+            },
+          });
+
+          source = await prisma.invoice.findFirst({
+            where: { userId: dbUser.id, OR: identityOr },
+            orderBy: { createdAt: "desc" },
+            include: { items: { orderBy: { position: "asc" } } },
+          });
+        }
+
         const biz = dbUser.business;
         const fromSnap = source ? snapshot(source.fromSnapshot) : {};
+        const toSnap = source ? snapshot(source.toSnapshot) : {};
         templateSourceNumber = source?.number;
-        templateSourceLabel = client.company ? client.company : client.name;
+        templateSourceLabel = client.company || client.name || toSnap.company || toSnap.name;
 
         const subtotalN = source ? (parseFloat(decimalToString(source.subtotal, "0")) || 0) : 0;
         const itemDiscountN = source ? source.items.reduce((sum, it) => sum + (parseFloat(decimalToString(it.discountAmount, "0")) || 0), 0) : 0;
@@ -95,6 +121,9 @@ export default async function NewInvoicePage({ searchParams }: NewInvoicePagePro
         const discountPercent = taxableBase > 0 ? (discountAmountN / taxableBase) * 100 : 0;
         const discountPercentStr = Number.isFinite(discountPercent) && discountPercent > 0 ? String(Math.round(discountPercent * 100) / 100) : "0";
 
+        const clientName = toSnap.name || client.name || "";
+        const clientCompany = toSnap.company || client.company || "";
+
         initialValues = {
           fromName: fromSnap.name || biz?.name || "",
           fromEmail: fromSnap.email || biz?.email || "",
@@ -103,28 +132,28 @@ export default async function NewInvoicePage({ searchParams }: NewInvoicePagePro
           fromWebsite: fromSnap.website || biz?.website || "",
           fromAddress: fromSnap.addressLine1 || biz?.addressLine1 || "",
           fromAddressLine2: fromSnap.addressLine2 || biz?.addressLine2 || "",
-          clientName: client.name || "",
-          clientCompany: client.company || "",
-          clientEmail: client.email || "",
-          clientPhone: client.phone || "",
-          clientTaxId: client.taxId || "",
-          clientAddress: client.addressLine1 || "",
-          clientType: client.company ? "company" : "individual",
+          clientName,
+          clientCompany,
+          clientEmail: toSnap.email || client.email || "",
+          clientPhone: toSnap.phone || client.phone || "",
+          clientTaxId: toSnap.taxId || client.taxId || "",
+          clientAddress: toSnap.addressLine1 || client.addressLine1 || "",
+          clientType: clientCompany ? "company" : "individual",
           currency: source?.currency || "USD",
           discount: discountPercentStr,
           shippingAmount: source ? decimalToString(source.shippingAmount, "0") : "0",
           depositAmount: source ? decimalToString(source.depositAmount, "0") : "0",
           taxLabel: source?.taxLabel ?? "",
-          referenceNumber: "",
+          referenceNumber: source?.referenceNumber ?? "",
           notes: source?.notes ?? biz?.defaultNotes ?? "",
           terms: source?.terms ?? biz?.defaultTerms ?? "",
-          internalNote: "",
+          internalNote: source?.internalNote ?? "",
           paymentInstructions: source?.paymentInstructions ?? "",
           paymentUrl: source?.paymentUrl ?? "",
           paymentLabel: source?.paymentLabel ?? "",
-          isRecurring: false,
+          isRecurring: Boolean(source?.isRecurring),
           recurrenceInterval: source?.recurrenceInterval ?? "MONTHLY",
-          recurrenceEndsAt: "",
+          recurrenceEndsAt: source?.recurrenceEndsAt ? dateInputValue(source.recurrenceEndsAt) : "",
           items: source?.items?.length
             ? source.items.map((item) => ({
                 id: Math.random().toString(36).slice(2),
