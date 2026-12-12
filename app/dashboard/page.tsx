@@ -305,15 +305,9 @@ export default async function DashboardPage() {
 
       <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <section className="rounded-2xl border border-black/10 bg-white p-6 dark:border-white/10 dark:bg-zinc-950">
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="text-2xl font-semibold tracking-tight text-black dark:text-white">Revenue</h2>
-              <p className="mt-1 text-base text-zinc-600 dark:text-zinc-300">Invoiced vs collected over the last 6 months</p>
-            </div>
-            <div className="flex items-center gap-5 text-base text-zinc-600 dark:text-zinc-300">
-              <span className="inline-flex items-center gap-2"><span className="size-2.5 rounded-full bg-black dark:bg-white" />Invoiced</span>
-              <span className="inline-flex items-center gap-2"><span className="size-2.5 rounded-full bg-emerald-500" />Paid</span>
-            </div>
+          <div className="mb-2">
+            <h2 className="text-2xl font-semibold tracking-tight text-black dark:text-white">Revenue</h2>
+            <p className="mt-1 text-base text-zinc-600 dark:text-zinc-300">Select Invoiced or Paid to view stats for the last 6 months</p>
           </div>
           {invoices.length > 0 ? (
             <RevenueChart data={revenueData} />
