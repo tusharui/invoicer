@@ -101,7 +101,7 @@ export function ClientsTable({ clients }: { clients: ClientRow[] }) {
             }}
             onKeyDown={onKeyDown}
             placeholder="Search clients by name, email, or phone..."
-            className="h-11 w-full rounded-full border border-black/10 bg-white py-2 pl-10 pr-4 text-base text-black outline-none transition placeholder:text-zinc-400 focus:border-black focus:ring-2 focus:ring-black/5 dark:border-white/10 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-white"
+            className="h-11 w-full rounded-full border border-black/10 bg-white py-2 pl-10 pr-4 text-sm text-black outline-none transition placeholder:text-zinc-400 focus:border-black focus:ring-2 focus:ring-black/5 sm:text-base dark:border-white/10 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-white"
             aria-label="Search clients"
             role="combobox"
             aria-expanded={open && suggestions.length > 0}
@@ -177,7 +177,7 @@ export function ClientsTable({ clients }: { clients: ClientRow[] }) {
         </div>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-black/10 dark:border-white/10">
-          <table className="w-full min-w-[860px] table-fixed text-left">
+          <table className="w-full min-w-[680px] table-fixed text-left sm:min-w-[860px]">
             <thead className="bg-black text-lg font-semibold tracking-wide text-white dark:bg-white dark:text-black">
               <tr>
                 <th className="w-[28%] px-6 py-4 font-semibold">Client</th>

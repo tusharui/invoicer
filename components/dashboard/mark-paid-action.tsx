@@ -46,7 +46,7 @@ export function MarkPaidAction({
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-20 mt-2 w-80 rounded-2xl border border-black/10 bg-white p-4 shadow-lg dark:border-white/10 dark:bg-zinc-950">
+        <div className="absolute right-0 top-full z-20 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-black/10 bg-white p-4 shadow-lg dark:border-white/10 dark:bg-zinc-950">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-sm font-semibold text-black dark:text-white">Record payment</p>

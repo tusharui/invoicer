@@ -3,7 +3,7 @@ const links: { href: string; label: string; external?: boolean }[] = [
   { href: "#features", label: "Features" },
   { href: "#sample", label: "Sample" },
   { href: "#faq", label: "FAQ" },
-  { href: "https://github.com/tusharui/invoicer", label: "GitHub", external: true },
+  { href: "mailto:workwithtushar81@email.com", label: "workwithtushar81@email.com" },
 ];
 
 export function SiteFooter() {

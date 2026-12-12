@@ -19,7 +19,7 @@ function SiteHeaderInner() {
 
   return (
     <header className="sticky top-3 z-20 w-full px-4 sm:px-6">
-      <div className="mx-auto flex h-14 w-full max-w-md items-center justify-between gap-4 rounded-2xl border border-black/10 bg-white px-4 dark:border-white/10 dark:bg-zinc-950">
+      <div className="mx-auto flex h-14 w-full max-w-[calc(100%-0.5rem)] items-center justify-between gap-3 rounded-2xl border border-black/10 bg-white px-3 dark:border-white/10 dark:bg-zinc-950 sm:max-w-md sm:px-4">
         <Link href="/" className="text-xl font-semibold tracking-tight text-black dark:text-white">
           Invoicer
         </Link>
@@ -30,7 +30,7 @@ function SiteHeaderInner() {
               <SignInButton mode="modal">
                 <button
                   type="button"
-                  className="inline-flex h-9 items-center rounded-full px-3 text-sm font-medium text-black transition-colors hover:bg-black/5 dark:text-white dark:hover:bg-white/10 sm:px-4"
+                  className="inline-flex h-9 items-center rounded-full px-2.5 text-sm font-medium text-black transition-colors hover:bg-black/5 dark:text-white dark:hover:bg-white/10 sm:px-4"
                 >
                   Sign in
                 </button>

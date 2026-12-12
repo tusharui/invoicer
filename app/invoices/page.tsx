@@ -69,7 +69,7 @@ export default async function InvoicesPage() {
         </div>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-black/10 dark:border-white/10">
-          <table className="w-full min-w-[640px] text-left text-base">
+          <table className="w-full min-w-[560px] text-left text-sm sm:min-w-[640px] sm:text-base">
             <thead className="bg-black text-base font-semibold tracking-wide text-white dark:bg-white dark:text-black">
               <tr>
                 <th className="px-5 py-4 font-semibold">Number</th>
