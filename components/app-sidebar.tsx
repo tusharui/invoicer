@@ -20,7 +20,7 @@ function AppSidebarInner() {
   return (
     <aside
       className={cn(
-        "sticky top-16 hidden h-[calc(100vh-4rem)] shrink-0 self-start overflow-hidden border-r border-black/10 bg-white py-4 transition-all duration-200 dark:border-white/10 dark:bg-black md:flex md:flex-col",
+        "sticky top-0 hidden h-screen shrink-0 self-start overflow-hidden border-r border-black/10 bg-white py-4 transition-all duration-200 dark:border-white/10 dark:bg-black md:flex md:flex-col",
         collapsed ? "w-[72px] px-2" : "w-60 px-3",
       )}
     >

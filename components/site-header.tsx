@@ -1,8 +1,22 @@
-﻿import Link from "next/link";
+﻿"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { SignInButton, SignUpButton, Show, UserButton } from "@clerk/nextjs";
 import { Suspense } from "react";
 
-export function SiteHeader() {
+function SiteHeaderInner() {
+  const pathname = usePathname();
+  const isAppRoute =
+    pathname === "/dashboard" ||
+    pathname.startsWith("/dashboard/") ||
+    pathname === "/invoices" ||
+    pathname.startsWith("/invoices/") ||
+    pathname === "/clients" ||
+    pathname.startsWith("/clients/");
+
+  if (isAppRoute) return null;
+
   return (
     <header className="sticky top-3 z-20 w-full px-4 sm:px-6">
       <div className="mx-auto flex h-14 w-full max-w-md items-center justify-between gap-4 rounded-2xl border border-black/10 bg-white px-4 dark:border-white/10 dark:bg-zinc-950">
@@ -43,5 +57,13 @@ export function SiteHeader() {
         </div>
       </div>
     </header>
+  );
+}
+
+export function SiteHeader() {
+  return (
+    <Suspense fallback={null}>
+      <SiteHeaderInner />
+    </Suspense>
   );
 }
