@@ -19,6 +19,7 @@ import { Money } from "@/components/invoice/money";
 import { InvoiceStatusBadge } from "@/components/invoice/invoice-status-badge";
 import { RevenueChart } from "@/components/dashboard/revenue-chart";
 import { ReminderAction } from "@/components/dashboard/reminder-action";
+import { MarkPaidAction } from "@/components/dashboard/mark-paid-action";
 
 export const instant = false;
 
@@ -412,7 +413,16 @@ export default async function DashboardPage() {
                       <Money value={billing.balanceDue} currency={invoice.currency} />
                     </td>
                     <td className="px-6 py-5 text-right text-base font-medium text-black dark:text-white">
-                      <Money value={invoice.total} currency={invoice.currency} />
+                      <div className="flex items-center justify-end gap-3">
+                        <Money value={invoice.total} currency={invoice.currency} />
+                        {billing.balanceDue > 0 && !["DRAFT", "VOID", "SUPERSEDED"].includes(billing.status) && (
+                          <MarkPaidAction
+                            invoiceId={invoice.id}
+                            balanceDue={billing.balanceDue.toFixed(2)}
+                            currency={invoice.currency}
+                          />
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}

@@ -60,6 +60,7 @@ async function getOwnedInvoice(invoiceId: string) {
 }
 
 function revalidateInvoice(invoiceId: string) {
+  revalidatePath("/dashboard");
   revalidatePath("/invoices");
   revalidatePath(`/invoices/${invoiceId}`);
 }
