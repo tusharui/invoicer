@@ -322,6 +322,7 @@ export default async function NewInvoicePage({ searchParams }: NewInvoicePagePro
       </div>
 
       <CreateInvoiceForm
+        key={from ?? clientId ?? "new"}
         defaultIssueDate={today.toISOString().slice(0, 10)}
         defaultDueDate={due.toISOString().slice(0, 10)}
         initialValues={initialValues}
