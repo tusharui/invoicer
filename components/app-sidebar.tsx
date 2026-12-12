@@ -20,7 +20,7 @@ function AppSidebarInner() {
   return (
     <aside
       className={cn(
-        "hidden shrink-0 border-r border-black/10 bg-white py-4 transition-all duration-200 dark:border-white/10 dark:bg-black md:flex md:flex-col",
+        "sticky top-16 hidden h-[calc(100vh-4rem)] shrink-0 self-start overflow-hidden border-r border-black/10 bg-white py-4 transition-all duration-200 dark:border-white/10 dark:bg-black md:flex md:flex-col",
         collapsed ? "w-[72px] px-2" : "w-60 px-3",
       )}
     >
@@ -65,7 +65,7 @@ function AppSidebarInner() {
                   : "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-white/10",
               )}
             >
-              <Icon className="size-4 shrink-0" />
+              <Icon className={cn("shrink-0", collapsed ? "size-5" : "size-[18px]")} />
               {!collapsed && <span>{item.label}</span>}
             </Link>
           );
